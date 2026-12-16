@@ -1,0 +1,26 @@
+{
+  "name": "lakehouse-medallion-daily",
+  "tasks": [
+    { "task_key": "bronze_ingest",
+      "spark_python_task": { "python_file": "/Workspace/lakehouse/src/bronze_ingest.py" },
+      "job_cluster_key": "job_cluster" },
+    { "task_key": "silver_transform",
+      "depends_on": [{ "task_key": "bronze_ingest" }],
+      "spark_python_task": { "python_file": "/Workspace/lakehouse/src/silver_transform.py" },
+      "job_cluster_key": "job_cluster" },
+    { "task_key": "gold_marts",
+      "depends_on": [{ "task_key": "silver_transform" }],
+      "spark_python_task": { "python_file": "/Workspace/lakehouse/src/gold_marts.py" },
+      "job_cluster_key": "job_cluster" }
+  ],
+  "job_clusters": [{
+    "job_cluster_key": "job_cluster",
+    "new_cluster": {
+      "spark_version": "15.4.x-spark3.5",
+      "node_type_id": "Standard_DS3_v2",
+      "num_workers": 2,
+      "data_security_mode": "UNITY_CATALOG"
+    }
+  }],
+  "schedule": { "quartz_cron_expression": "0 0 2 * * ?", "timezone_id": "UTC" }
+}
